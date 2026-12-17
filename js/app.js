@@ -164,11 +164,23 @@
 
   const PREFS_KEY = 'kirving-crm-prefs';
   const DEFAULT_FILTERS = { q: '', owner: '', label: '', offer: '', late: false, mine: false, archived: false };
+  // Fonds du tableau (façon Trello) : photos Kirving + aplats. Préférence propre au navigateur.
+  const BGS = [
+    { id: 'sommet', name: 'Sommet', photo: true },
+    { id: 'cimes', name: 'Cimes', photo: true },
+    { id: 'lac', name: 'Lac', photo: true },
+    { id: 'kirving', name: 'Le K', photo: true },
+    { id: 'fleurs', name: 'Myosotis', photo: true },
+    { id: 'bleu', name: 'Bleu Kirving', photo: false },
+    { id: 'nuit', name: 'Nuit', photo: false },
+    { id: 'ardoise', name: 'Ardoise', photo: false }
+  ];
+  const BG_IDS = BGS.map((b) => b.id);
 
   const S = {
     view: 'pipeline',
     started: false,
-    prefs: { meId: null, filters: Object.assign({}, DEFAULT_FILTERS), lastView: 'pipeline', actMine: false, actType: '' },
+    prefs: { meId: null, filters: Object.assign({}, DEFAULT_FILTERS), lastView: 'pipeline', actMine: false, actType: '', bg: 'sommet' },
     companies: { q: '', status: '', sort: 'name', dir: 1 },
     contacts: { q: '', sort: 'name', dir: 1 },
     openDealId: null,
@@ -195,11 +207,23 @@
         S.prefs.lastView = VIEWS.includes(p.lastView) ? p.lastView : 'pipeline';
         S.prefs.actMine = !!p.actMine;
         S.prefs.actType = typeof p.actType === 'string' ? p.actType : '';
+        S.prefs.bg = BG_IDS.includes(p.bg) ? p.bg : 'sommet';
       }
     } catch (e) { /* prefs indisponibles : valeurs par défaut */ }
   }
   function savePrefs() {
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(S.prefs)); } catch (e) { /* ignore */ }
+  }
+  function applyBg() {
+    const app = document.getElementById('app');
+    if (app) app.dataset.bg = BG_IDS.includes(S.prefs.bg) ? S.prefs.bg : 'sommet';
+  }
+  function bgPickerHTML() {
+    return '<h2 class="panel-title">Fond du tableau</h2><p class="muted">Comme sur Trello, choisissez le décor de votre pipeline. Ce choix est mémorisé dans ce navigateur.</p>' +
+      '<div class="bg-picker" role="radiogroup" aria-label="Fond du tableau">' + BGS.map((b) => {
+        const on = S.prefs.bg === b.id;
+        return '<button class="bg-option" type="button" role="radio" aria-checked="' + on + '" data-action="set-bg" data-bg="' + b.id + '" data-fk="bg-' + b.id + '"><span class="bg-swatch"></span><span class="bg-name">' + esc(b.name) + '</span></button>';
+      }).join('') + '</div>';
   }
 
   function storeOk() { return !!(window.Store && typeof Store.all === 'function'); }
@@ -1635,6 +1659,8 @@
       (kind === 'won' && d.wonAt ? ' <span class="badge">Gagnée ' + esc(fmtDateShort(d.wonAt)) + '</span>' : '') +
       (kind === 'lost' ? ' <span class="badge">Perdue' + (d.lostReason ? ' · ' + esc(d.lostReason) : '') + '</span>' : '');
     if (crumb.innerHTML !== ch) crumb.innerHTML = ch;
+    root.style.setProperty('--stage', stageVar(st));
+    root.dataset.kind = kind;
     // Listes de choix
     setOptions($('#mStage', root), db.stages.map((s) => [s.id, s.name || 'Sans nom']), d.stageId);
     setOptions($('#mOwner', root), [['', 'Non attribué']].concat(db.members.map((m) => [m.id, m.name || 'Sans nom'])), d.ownerId || '');
@@ -2469,9 +2495,10 @@
     const edit = canEdit();
     const dis = edit ? '' : ' disabled';
     const st = status();
-    ensureFrame(sec, 'settings',
-      '<div class="view-head"><div class="view-titles"><h1 class="view-title">Réglages</h1><p class="view-sub">Équipe, étiquettes, étapes du pipeline et données</p></div></div>' +
-      '<div class="settings"><section class="panel" data-part="team"></section><section class="panel" data-part="labels"></section><section class="panel panel-wide" data-part="stages"></section><section class="panel panel-wide" data-part="data"></section></div>');
+    ensureFrame(sec, 'settings-v2',
+      '<div class="view-head"><div class="view-titles"><h1 class="view-title">Réglages</h1><p class="view-sub">Fond, équipe, étiquettes, étapes du pipeline et données</p></div></div>' +
+      '<div class="settings"><section class="panel panel-wide" data-part="bg"></section><section class="panel" data-part="team"></section><section class="panel" data-part="labels"></section><section class="panel panel-wide" data-part="stages"></section><section class="panel panel-wide" data-part="data"></section></div>');
+    setHTML($('[data-part="bg"]', sec), bgPickerHTML());
     // Équipe
     let h = '<h2 class="panel-title">Équipe commerciale</h2><p class="muted">« Je suis » est mémorisé dans ce navigateur et active les filtres « Mes affaires » et « Mes tâches ».</p><ul class="edit-list">';
     h += db.members.map((m) => {
@@ -3065,6 +3092,7 @@
       case 'reset-co': S.companies.q = ''; S.companies.status = ''; renderCompanies(); break;
       case 'reset-ct': S.contacts.q = ''; renderContacts(); break;
       case 'set-me': S.prefs.meId = S.prefs.meId === id ? null : id; savePrefs(); renderAllSoon(); break;
+      case 'set-bg': { const bg = el.getAttribute('data-bg'); if (BG_IDS.includes(bg)) { S.prefs.bg = bg; savePrefs(); applyBg(); renderAllSoon(); } break; }
       case 'member-add': await addMember(); break;
       case 'member-del': await deleteMember(id); break;
       case 'label-add': await addLabel(); break;
@@ -3402,6 +3430,7 @@
     S.started = true;
     data = data && typeof data === 'object' ? data : {};
     loadPrefs();
+    applyBg();
     if (data.drafts && typeof data.drafts === 'object') {
       const d = data.drafts;
       S.drafts.composer = d.composer && typeof d.composer === 'object' ? d.composer : {};

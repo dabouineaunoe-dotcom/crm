@@ -359,6 +359,14 @@ Contraintes techniques du CSS : variables sur `:root` avec `light-dark()` + `:ro
 
 ---
 
+### 7.1 Version 2 : « Trello × Kirving »
+
+À la demande du client, le style évolue vers Trello, sur l'univers Kirving : la règle « angles vifs, pas d'ombres » est levée.
+- `#app[data-bg]` ∈ `sommet` (défaut) `cimes` `lac` `kirving` `fleurs` (photos `assets/bg-*.jpg`) `bleu` `nuit` `ardoise` (aplats) ; préférence `bg` dans `kirving-crm-prefs`.
+- La photo couvre l'écran derrière la topbar en verre sombre et le pipeline ; listes arrondies `#f1f2f4`, cartes blanches arrondies avec ombre Trello ; les autres vues ont une bande-héros photo.
+- Réglages : premier panneau `.bg-picker > button.bg-option[role=radio][aria-checked][data-action=set-bg][data-bg] > span.bg-swatch + span.bg-name` (vignettes déclarées dans le CSS).
+- La fiche affaire reçoit `style="--stage:…"` et `data-kind` pour sa couverture colorée.
+
 ## 8. Critères d'acceptation
 
 1. Servi par `python3 -m http.server`, la page charge sans erreur console, affiche l'accueil, « Charger des données d'exemple » remplit tout.

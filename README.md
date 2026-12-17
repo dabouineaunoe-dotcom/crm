@@ -1,6 +1,6 @@
 # Kirving CRM
 
-CRM commercial de **Kirving**, façon Trello : un pipeline d'affaires en colonnes où l'on glisse les cartes, avec fiches entreprises et contacts, journal d'activités et tâches, tableau de bord et réglages. Interface en français, charte Kirving (Montserrat / Inter, bandeau bleu et orange).
+CRM commercial de **Kirving**, façon Trello : un pipeline d'affaires en colonnes où l'on glisse les cartes, avec fiches entreprises et contacts, journal d'activités et tâches, tableau de bord et réglages. Interface en français, style Trello habillé aux couleurs de Kirving : photos de montagne en fond de tableau, listes et cartes arrondies, Montserrat / Inter, bleu et orange.
 
 ## Fonctionnalités
 
@@ -10,6 +10,7 @@ CRM commercial de **Kirving**, façon Trello : un pipeline d'affaires en colonne
 - **Activités** : tâches groupées (en retard, aujourd'hui, 7 jours, plus tard, sans échéance) et journal.
 - **Tableau de bord** : pipeline ouvert et pondéré, gagné du mois et de l'année, taux de transformation, cycle moyen, entonnoir, CA mensuel sur 12 mois, répartition par offre et par commercial, raisons de perte.
 - **Réglages** : équipe, étiquettes, étapes, export / import JSON, export CSV des affaires, suppression des données d'exemple.
+- **Fonds de tableau façon Trello** : photos Kirving (Sommet, Cimes, Lac, Le K, Myosotis) ou aplats, au choix dans les Réglages.
 - Recherche globale `Ctrl K`, annulation `Ctrl Z`, raccourcis (`N`, `/`, `?`), thème clair et sombre.
 
 ## Lancer
@@ -35,6 +36,7 @@ On peut aussi le publier tel quel avec GitHub Pages (Settings → Pages → bran
 
 ```
 index.html        coque, sprite d'icônes, gabarits
+assets/           photos Kirving des fonds de tableau (+ miniatures)
 css/styles.css    feuille de style (charte Kirving, clair / sombre, responsive)
 js/store.js       couche de stockage (db de l'artefact ou localStorage)
 js/sample.js      pipeline par défaut et données d'exemple
